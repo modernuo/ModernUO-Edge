@@ -61,7 +61,7 @@ public abstract partial class CovetousCreature : BaseCreature
     private DateTime _stuckExpiry;
 
     protected CovetousCreature(AIType ai, int level = 60, bool voidSpawn = false)
-        : base(ai, FightMode.Closest, 10, 1)
+        : base(ai, FightMode.Closest, 10)
     {
         _level = level;
         _voidSpawn = voidSpawn;
@@ -78,12 +78,12 @@ public abstract partial class CovetousCreature : BaseCreature
         switch (ai)
         {
             case AIType.AI_Mage:
-            {
-                SetSkill(SkillName.Magery, SkillStart);
-                SetSkill(SkillName.EvalInt, SkillStart);
-                SetSkill(SkillName.Meditation, SkillStart);
-                break;
-            }
+                {
+                    SetSkill(SkillName.Magery, SkillStart);
+                    SetSkill(SkillName.EvalInt, SkillStart);
+                    SetSkill(SkillName.Meditation, SkillStart);
+                    break;
+                }
         }
 
         SetStr(StrStart);
@@ -125,19 +125,19 @@ public abstract partial class CovetousCreature : BaseCreature
         if (_stuckWayPoint == null && CurrentWayPoint != null)
         {
             _stuckWayPoint = CurrentWayPoint;
-            _stuckExpiry = DateTime.UtcNow + TimeSpan.FromMinutes(2);
+            _stuckExpiry = Core.Now + TimeSpan.FromMinutes(2);
         }
-        else if (_stuckWayPoint != null && _stuckWayPoint == CurrentWayPoint && _stuckExpiry < DateTime.UtcNow)
+        else if (_stuckWayPoint != null && _stuckWayPoint == CurrentWayPoint && _stuckExpiry < Core.Now)
         {
             if (CheckCanTeleport())
             {
-                MoveToWorld(CurrentWayPoint.Location, Map);
+                MoveToWorld(CurrentWayPoint!.Location, Map);
             }
         }
         else if (_stuckWayPoint != null && _stuckWayPoint != CurrentWayPoint)
         {
             _stuckWayPoint = CurrentWayPoint;
-            _stuckExpiry = DateTime.UtcNow + TimeSpan.FromMinutes(2);
+            _stuckExpiry = Core.Now + TimeSpan.FromMinutes(2);
         }
     }
 
@@ -182,7 +182,7 @@ public abstract partial class CovetousCreature : BaseCreature
         {
             if (skill != null && skill.Base > 0 && skill.Base < SkillMax)
             {
-                var toRaise = (SkillMax / MaxStage * Stage) + Utility.RandomMinMax(-5, 5);
+                var toRaise = SkillMax / MaxStage * Stage + Utility.RandomMinMax(-5, 5);
 
                 if (toRaise > skill.Base)
                 {
@@ -191,15 +191,15 @@ public abstract partial class CovetousCreature : BaseCreature
             }
         }
 
-        SetResistance(ResistanceType.Physical, (ResistMax / MaxStage * Stage) + Utility.RandomMinMax(-5, 5));
-        SetResistance(ResistanceType.Fire, (ResistMax / MaxStage * Stage) + Utility.RandomMinMax(-5, 5));
-        SetResistance(ResistanceType.Cold, (ResistMax / MaxStage * Stage) + Utility.RandomMinMax(-5, 5));
-        SetResistance(ResistanceType.Poison, (ResistMax / MaxStage * Stage) + Utility.RandomMinMax(-5, 5));
-        SetResistance(ResistanceType.Energy, (ResistMax / MaxStage * Stage) + Utility.RandomMinMax(-5, 5));
+        SetResistance(ResistanceType.Physical, ResistMax / MaxStage * Stage + Utility.RandomMinMax(-5, 5));
+        SetResistance(ResistanceType.Fire, ResistMax / MaxStage * Stage + Utility.RandomMinMax(-5, 5));
+        SetResistance(ResistanceType.Cold, ResistMax / MaxStage * Stage + Utility.RandomMinMax(-5, 5));
+        SetResistance(ResistanceType.Poison, ResistMax / MaxStage * Stage + Utility.RandomMinMax(-5, 5));
+        SetResistance(ResistanceType.Energy, ResistMax / MaxStage * Stage + Utility.RandomMinMax(-5, 5));
 
-        var strRaise = (StrMax / MaxStage * Stage) + Utility.RandomMinMax(-5, 5);
-        var dexRaise = (DexMax / MaxStage * Stage) + Utility.RandomMinMax(-5, 5);
-        var intRaise = (IntMax / MaxStage * Stage) + Utility.RandomMinMax(-5, 5);
+        var strRaise = StrMax / MaxStage * Stage + Utility.RandomMinMax(-5, 5);
+        var dexRaise = DexMax / MaxStage * Stage + Utility.RandomMinMax(-5, 5);
+        var intRaise = IntMax / MaxStage * Stage + Utility.RandomMinMax(-5, 5);
 
         if (strRaise > RawStr)
         {
@@ -216,9 +216,9 @@ public abstract partial class CovetousCreature : BaseCreature
             SetInt(Math.Min(IntMax, intRaise));
         }
 
-        var hitsRaise = (MaxHits / 60 * Level) + Utility.RandomMinMax(-5, 5);
-        var stamRaise = (MaxStam / 60 * Level) + Utility.RandomMinMax(-5, 5);
-        var manaRaise = (MaxMana / 60 * Level) + Utility.RandomMinMax(-5, 5);
+        var hitsRaise = MaxHits / 60 * Level + Utility.RandomMinMax(-5, 5);
+        var stamRaise = MaxStam / 60 * Level + Utility.RandomMinMax(-5, 5);
+        var manaRaise = MaxMana / 60 * Level + Utility.RandomMinMax(-5, 5);
 
         if (hitsRaise > HitsMax)
         {
