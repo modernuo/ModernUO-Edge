@@ -18,7 +18,7 @@ public enum VoidType
     Elemental
 }
 
-[SerializationGenerator(0, false)]
+[SerializationGenerator(0)]
 public partial class VoidPoolController : Item
 {
     public static VoidPoolController InstanceTram { get; set; }
@@ -81,7 +81,7 @@ public partial class VoidPoolController : Item
                 {
                     Timer.StartTimer(TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1), OnTick, out _timerToken);
 
-                    NextStart = DateTime.UtcNow + TimeSpan.FromMinutes(RestartSpan);
+                    NextStart = Core.Now + TimeSpan.FromMinutes(RestartSpan);
 
                     // The battle for the Void Pool will begin in ~1_VALUE~ minutes.
                     Region.SendRegionMessage(1152526, RestartSpan.ToString());
@@ -164,8 +164,8 @@ public partial class VoidPoolController : Item
             Delete();
         }
 
-        _waypointsA = new List<WayPoint>();
-        _waypointsB = new List<WayPoint>();
+        _waypointsA = [];
+        _waypointsB = [];
 
         Region = new VoidPoolRegion(this, map);
         Region.Register();
@@ -191,7 +191,7 @@ public partial class VoidPoolController : Item
             return;
         }
 
-        if (!OnGoing && DateTime.UtcNow > NextStart && Region != null && Region.GetPlayerCount() > 0)
+        if (!OnGoing && Core.Now > NextStart && Region != null && Region.GetPlayerCount() > 0)
         {
             NextStart = DateTime.MaxValue;
             OnGoing = true;
@@ -207,8 +207,8 @@ public partial class VoidPoolController : Item
                 Waves.TrimExcess();
             }
 
-            CurrentScore = new Dictionary<Mobile, long>();
-            Waves = new List<WaveInfo>();
+            CurrentScore = [];
+            Waves = [];
 
             // The battle for the Void Pool is beginning now!
             Region.SendRegionMessage(1152527, 0x2B);
@@ -217,7 +217,7 @@ public partial class VoidPoolController : Item
         }
         else if (OnGoing)
         {
-            if (DateTime.UtcNow > NextWave)
+            if (Core.Now > NextWave)
             {
                 SpawnWave();
             }
@@ -252,7 +252,7 @@ public partial class VoidPoolController : Item
         Region.SendRegionMessage(1152528, Wave.ToString());
 
         var toSpawn = (int)Math.Ceiling(Math.Max(5, Math.Sqrt(Wave) * 2) * 1.5);
-        var creatures = new List<BaseCreature>();
+        List<BaseCreature> creatures = [];
 
         for (var i = 0; i < toSpawn; i++)
         {
@@ -271,74 +271,38 @@ public partial class VoidPoolController : Item
                 }
             }
 
-            var ran = Utility.RandomMinMax(0, Stage < 10 ? 12 : Stage < 15 ? 14 : 15);
-            Type t;
+            var stage = Stage;
+            var wave = Wave;
 
-            switch (ran)
-            {
-                default:
-                case 0:
-                case 1:
-                case 3:
-                case 4:
+            Timer.DelayCall(
+                TimeSpan.FromSeconds(i * 0.75),
+                () =>
+                {
+                    if (OnGoing)
                     {
-                        t = SpawnTable[(int)VoidType][0];
-                        break;
-                    }
-                case 5:
-                case 6:
-                case 7:
-                case 8:
-                    {
-                        t = SpawnTable[(int)VoidType][1];
-                        break;
-                    }
-                case 9:
-                case 10:
-                case 11:
-                    {
-                        t = SpawnTable[(int)VoidType][2];
-                        break;
-                    }
-                case 12:
-                case 13:
-                    {
-                        t = SpawnTable[(int)VoidType][3];
-                        break;
-                    }
-                case 14:
-                case 15:
-                    {
-                        t = SpawnTable[(int)VoidType][4];
-                        break;
-                    }
-            }
+                        var ran = Utility.RandomMinMax(0, stage < 10 ? 12 : stage < 15 ? 14 : 15);
 
-            if (Activator.CreateInstance(t, Wave, true) is BaseCreature bc)
-            {
-                var spawnLocation = start;
-
-                Timer.DelayCall(
-                    TimeSpan.FromSeconds(i * 0.75),
-                    () =>
-                    {
-                        if (OnGoing)
+                        var typeIndex = ran switch
                         {
-                            bc.MoveToWorld(spawnLocation, Map);
-                            bc.Home = EndPoint;
-                            bc.RangeHome = 1;
+                            > 13 => 4,
+                            > 11 => 3,
+                            > 8  => 2,
+                            > 4  => 1,
+                            _    => 0
+                        };
 
-                            creatures.Add(bc);
+                        var bc = SpawnTable[(int)VoidType][typeIndex].CreateInstance<BaseCreature>(wave, true);
 
-                            bc.CurrentWayPoint = GetNearestWaypoint(bc);
-                        }
-                        else
-                        {
-                            bc.Delete();
-                        }
+                        bc.MoveToWorld(start, Map);
+                        bc.Home = EndPoint;
+                        bc.RangeHome = 1;
+
+                        creatures.Add(bc);
+
+                        bc.CurrentWayPoint = GetNearestWaypoint(bc);
                     }
-                );
-            }
+                }
+            );
         }
 
         var gate1 = new VoidPoolGate();
@@ -406,7 +370,7 @@ public partial class VoidPoolController : Item
 
         foreach (var item in Map.GetItemsInRange(m.Location, 5))
         {
-            if (item.Name != "Void Pool")
+            if (item is VoidPoolStatic)
             {
                 continue;
             }
@@ -427,13 +391,13 @@ public partial class VoidPoolController : Item
     {
         if (Wave == 1)
         {
-            return DateTime.UtcNow + TimeSpan.FromSeconds(10);
+            return Core.Now + TimeSpan.FromSeconds(10);
         }
 
         var min = Math.Max(30, RespawnMin - Wave) + Utility.RandomMinMax(0, 10);
         var max = Math.Max(45, RespawnMax - Wave) - Utility.RandomMinMax(0, 5);
 
-        return DateTime.UtcNow + TimeSpan.FromSeconds(Utility.RandomMinMax(min, max));
+        return Core.Now + TimeSpan.FromSeconds(Utility.RandomMinMax(min, max));
     }
 
     public void OnVoidWallDamaged(Mobile damager)
@@ -473,7 +437,7 @@ public partial class VoidPoolController : Item
         // Cora's forces have destroyed the Void Pool walls. The battle is lost!
         Region.SendRegionMessage(1152530);
 
-        NextStart = DateTime.UtcNow + TimeSpan.FromMinutes(RestartSpan);
+        NextStart = Core.Now + TimeSpan.FromMinutes(RestartSpan);
 
         // The battle for the Void Pool will begin in ~1_VALUE~ minutes.
         Region.SendRegionMessage(1152526, RestartSpan.ToString());
@@ -667,13 +631,13 @@ public partial class VoidPoolController : Item
     }
 
     public static readonly Type[][] SpawnTable =
-    {
-        new[] { typeof(DaemonMongbat), typeof(GargoyleAssassin), typeof(CovetousDoppleganger), typeof(LesserOni), typeof(CovetousFireDaemon) },
-        new[] { typeof(LizardmanWitchdoctor), typeof(OrcFootSoldier), typeof(RatmanAssassin), typeof(OgreBoneCrusher), typeof(TitanRockHunter) },
-        new[] { typeof(AngeredSpirit), typeof(BoneSwordSlinger), typeof(VileCadaver), typeof(DiseasedLich), typeof(CovetousRevenant) },
-        new[] { typeof(WarAlligator), typeof(MagmaLizard), typeof(ViciousDrake), typeof(CorruptedWyvern), typeof(CovetousWyrm) },
-        new[] { typeof(CovetousEarthElemental), typeof(CovetousWaterElemental), typeof(VortexElemental), typeof(SearingElemental), typeof(VenomElemental) }
-    };
+    [
+        [typeof(DaemonMongbat), typeof(GargoyleAssassin), typeof(CovetousDoppleganger), typeof(LesserOni), typeof(CovetousFireDaemon)],
+        [typeof(LizardmanWitchdoctor), typeof(OrcFootSoldier), typeof(RatmanAssassin), typeof(OgreBoneCrusher), typeof(TitanRockHunter)],
+        [typeof(AngeredSpirit), typeof(BoneSwordSlinger), typeof(VileCadaver), typeof(DiseasedLich), typeof(CovetousRevenant)],
+        [typeof(WarAlligator), typeof(MagmaLizard), typeof(ViciousDrake), typeof(CorruptedWyvern), typeof(CovetousWyrm)],
+        [typeof(CovetousEarthElemental), typeof(CovetousWaterElemental), typeof(VortexElemental), typeof(SearingElemental), typeof(VenomElemental)]
+    ];
 
     public override void OnDelete()
     {
@@ -692,8 +656,9 @@ public partial class VoidPoolController : Item
 
         if (_waypointsA != null)
         {
-            foreach (var wp in _waypointsA)
+            for (var i = 0; i < _waypointsA.Count; i++)
             {
+                var wp = _waypointsA[i];
                 if (wp is { Deleted: false })
                 {
                     wp.Delete();
@@ -703,8 +668,9 @@ public partial class VoidPoolController : Item
 
         if (_waypointsB != null)
         {
-            foreach (var wp in _waypointsB)
+            for (var i = 0; i < _waypointsB.Count; i++)
             {
+                var wp = _waypointsB[i];
                 if (wp is { Deleted: false })
                 {
                     wp.Delete();
@@ -718,8 +684,8 @@ public partial class VoidPoolController : Item
     [AfterDeserialization(false)]
     private void AfterDeserialization()
     {
-        _waypointsA ??= new List<WayPoint>();
-        _waypointsB ??= new List<WayPoint>();
+        _waypointsA ??= [];
+        _waypointsB ??= [];
 
         if (Map == Map.Felucca)
         {
@@ -730,7 +696,7 @@ public partial class VoidPoolController : Item
             InstanceTram = this;
         }
 
-        NextStart = DateTime.UtcNow;
+        NextStart = Core.Now;
 
         // Active was persisted; rebuild the region + timer if the invasion controller was running.
         if (_activeState)

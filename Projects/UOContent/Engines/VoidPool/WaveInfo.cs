@@ -14,6 +14,6 @@ public class WaveInfo
     {
         Wave = index;
         Creatures = list;
-        Credit = new List<Mobile>();
+        Credit = [];
     }
 }

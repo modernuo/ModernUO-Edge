@@ -33,42 +33,42 @@ public sealed class VoidPoolGump : DynamicGump
 
     protected override void BuildLayout(ref DynamicGumpBuilder builder)
     {
-        builder.AddPage(0);
+        builder.AddPage();
         builder.AddBackground(0, 0, 400, 230, 9350);
 
         // The Void Pool
-        builder.AddHtmlLocalized(10, 10, 200, 16, 1152531, Red, false, false);
+        builder.AddHtmlLocalized(10, 10, 200, 16, 1152531, Red);
 
         // Felucca / Trammel facet name
-        builder.AddHtmlLocalized(10, 30, 200, 16, _controller.Map == Map.Felucca ? 1012001 : 1012000, Red, false, false);
+        builder.AddHtmlLocalized(10, 30, 200, 16, _controller.Map == Map.Felucca ? 1012001 : 1012000, Red);
 
         if (_controller.OnGoing)
         {
             // Current Battle:
-            builder.AddHtmlLocalized(10, 50, 200, 16, 1152914, Orange, false, false);
+            builder.AddHtmlLocalized(10, 50, 200, 16, 1152914, Orange);
 
             // Wave ~1_WAVE~
-            builder.AddHtmlLocalized(180, 50, 200, 16, 1152915, $"{_controller.Wave}", Orange, false, false);
+            builder.AddHtmlLocalized(180, 50, 200, 16, 1152915, $"{_controller.Wave}", Orange);
         }
         else
         {
             // Next Battle:
-            builder.AddHtmlLocalized(10, 50, 200, 16, 1152916, Orange, false, false);
+            builder.AddHtmlLocalized(10, 50, 200, 16, 1152916, Orange);
 
             if (_controller.NextStart > Core.Now)
             {
                 var minutesRemaining = (int)(_controller.NextStart - Core.Now).TotalMinutes;
 
                 // Starts in ~1_MIN~ min.
-                builder.AddHtmlLocalized(180, 50, 200, 16, 1152917, $"{minutesRemaining}", Orange, false, false);
+                builder.AddHtmlLocalized(180, 50, 200, 16, 1152917, $"{minutesRemaining}", Orange);
             }
         }
 
         // See Loyalty Menu for Reward Points
-        builder.AddHtmlLocalized(10, 70, 380, 16, 1152552, Orange, false, false);
+        builder.AddHtmlLocalized(10, 70, 380, 16, 1152552, Orange);
 
         // See Vela in Cove for rewards
-        builder.AddHtmlLocalized(10, 90, 380, 16, 1152553, Orange, false, false);
+        builder.AddHtmlLocalized(10, 90, 380, 16, 1152553, Orange);
 
         // Player's own current score
         var score = _controller.CurrentScore != null && _controller.CurrentScore.TryGetValue(_user, out var s) ? s : 0L;

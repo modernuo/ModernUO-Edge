@@ -1,5 +1,6 @@
 // Source: ServUO Scripts/Services/Dungeons/CovetousVoidSpawn/Generate.cs (Setup + AddWaypoints — Cora/Vela spawners and ConvertSpawners omitted)
-using Server.Commands;
+
+using System.Collections.Generic;
 using Server.Items;
 using Server.Mobiles;
 
@@ -42,52 +43,29 @@ public static class VoidPoolGeneration
         {
             for (var y = 1995; y <= 2001; y++)
             {
-                int id;
-                if (x == 5497 && y == 1995)
+                int id = (x, y) switch
                 {
-                    id = 1886;
-                }
-                else if (x == 5497 && y == 2001)
-                {
-                    id = 1887;
-                }
-                else if (x == 5503 && y == 1995)
-                {
-                    id = 1888;
-                }
-                else if (x == 5503 && y == 2001)
-                {
-                    id = 1885;
-                }
-                else if (x == 5497)
-                {
-                    id = 1874;
-                }
-                else if (x == 5503)
-                {
-                    id = 1876;
-                }
-                else if (y == 1995)
-                {
-                    id = 1873;
-                }
-                else if (y == 2001)
-                {
-                    id = 1875;
-                }
-                else
-                {
-                    id = Utility.Random(8511, 6);
-                }
+                    (5497, 1995) => 1886,
+                    (5497, 2001) => 1887,
+                    (5503, 1995) => 1888,
+                    (5503, 2001) => 1885,
 
-                var hue = id >= 8511 ? 0 : 1954;
+                    (5497, _) => 1874,
+                    (5503, _) => 1876,
+
+                    (_, 1995) => 1873,
+                    (_, 2001) => 1875,
+
+                    _ => Utility.Random(8511, 6)
+                };
+
                 var point = new Point3D(x, y, 5);
 
-                var tileT = new Static(id) { Name = "Void Pool", Hue = hue };
+                var tileT = new VoidPoolStatic(id);
                 tileT.MoveToWorld(point, Map.Trammel);
                 placed++;
 
-                var tileF = new Static(id) { Name = "Void Pool", Hue = hue };
+                var tileF = new VoidPoolStatic(id);
                 tileF.MoveToWorld(point, Map.Felucca);
                 placed++;
             }
@@ -144,27 +122,27 @@ public static class VoidPoolGeneration
         two.WaypointsB.Clear();
 
         // Path A — Trammel + Felucca (interleaved per ServUO source)
-        PlaceWaypointPair(one, two, one.WaypointsA, two.WaypointsA, new Point3D(5590, 2024, 0));
-        PlaceWaypointPair(one, two, one.WaypointsA, two.WaypointsA, new Point3D(5578, 2029, 0));
-        PlaceWaypointPair(one, two, one.WaypointsA, two.WaypointsA, new Point3D(5566, 2027, 0));
-        PlaceWaypointPair(one, two, one.WaypointsA, two.WaypointsA, new Point3D(5555, 2021, 0));
-        PlaceWaypointPair(one, two, one.WaypointsA, two.WaypointsA, new Point3D(5545, 2015, 0));
-        PlaceWaypointPair(one, two, one.WaypointsA, two.WaypointsA, new Point3D(5537, 2020, 0));
-        PlaceWaypointPair(one, two, one.WaypointsA, two.WaypointsA, new Point3D(5527, 2015, 0));
-        PlaceWaypointPair(one, two, one.WaypointsA, two.WaypointsA, new Point3D(5509, 2005, 0));
-        PlaceWaypointPair(one, two, one.WaypointsA, two.WaypointsA, new Point3D(5500, 1998, 0));
+        PlaceWaypointPair(one.WaypointsA, two.WaypointsA, new Point3D(5590, 2024, 0));
+        PlaceWaypointPair(one.WaypointsA, two.WaypointsA, new Point3D(5578, 2029, 0));
+        PlaceWaypointPair(one.WaypointsA, two.WaypointsA, new Point3D(5566, 2027, 0));
+        PlaceWaypointPair(one.WaypointsA, two.WaypointsA, new Point3D(5555, 2021, 0));
+        PlaceWaypointPair(one.WaypointsA, two.WaypointsA, new Point3D(5545, 2015, 0));
+        PlaceWaypointPair(one.WaypointsA, two.WaypointsA, new Point3D(5537, 2020, 0));
+        PlaceWaypointPair(one.WaypointsA, two.WaypointsA, new Point3D(5527, 2015, 0));
+        PlaceWaypointPair(one.WaypointsA, two.WaypointsA, new Point3D(5509, 2005, 0));
+        PlaceWaypointPair(one.WaypointsA, two.WaypointsA, new Point3D(5500, 1998, 0));
 
         // Path B — Trammel + Felucca
-        PlaceWaypointPair(one, two, one.WaypointsB, two.WaypointsB, new Point3D(5469, 2016, 0));
-        PlaceWaypointPair(one, two, one.WaypointsB, two.WaypointsB, new Point3D(5478, 2025, 0));
-        PlaceWaypointPair(one, two, one.WaypointsB, two.WaypointsB, new Point3D(5484, 2029, 0));
-        PlaceWaypointPair(one, two, one.WaypointsB, two.WaypointsB, new Point3D(5490, 2027, 0));
-        PlaceWaypointPair(one, two, one.WaypointsB, two.WaypointsB, new Point3D(5504, 2027, 0));
-        PlaceWaypointPair(one, two, one.WaypointsB, two.WaypointsB, new Point3D(5516, 2020, 0));
-        PlaceWaypointPair(one, two, one.WaypointsB, two.WaypointsB, new Point3D(5524, 2012, 0));
-        PlaceWaypointPair(one, two, one.WaypointsB, two.WaypointsB, new Point3D(5513, 2005, 0));
-        PlaceWaypointPair(one, two, one.WaypointsB, two.WaypointsB, new Point3D(5502, 2004, 0));
-        PlaceWaypointPair(one, two, one.WaypointsB, two.WaypointsB, new Point3D(5500, 1998, 0));
+        PlaceWaypointPair(one.WaypointsB, two.WaypointsB, new Point3D(5469, 2016, 0));
+        PlaceWaypointPair(one.WaypointsB, two.WaypointsB, new Point3D(5478, 2025, 0));
+        PlaceWaypointPair(one.WaypointsB, two.WaypointsB, new Point3D(5484, 2029, 0));
+        PlaceWaypointPair(one.WaypointsB, two.WaypointsB, new Point3D(5490, 2027, 0));
+        PlaceWaypointPair(one.WaypointsB, two.WaypointsB, new Point3D(5504, 2027, 0));
+        PlaceWaypointPair(one.WaypointsB, two.WaypointsB, new Point3D(5516, 2020, 0));
+        PlaceWaypointPair(one.WaypointsB, two.WaypointsB, new Point3D(5524, 2012, 0));
+        PlaceWaypointPair(one.WaypointsB, two.WaypointsB, new Point3D(5513, 2005, 0));
+        PlaceWaypointPair(one.WaypointsB, two.WaypointsB, new Point3D(5502, 2004, 0));
+        PlaceWaypointPair(one.WaypointsB, two.WaypointsB, new Point3D(5500, 1998, 0));
 
         // Chain NextPoint links for all four lists
         ChainWaypoints(one.WaypointsA);
@@ -173,11 +151,7 @@ public static class VoidPoolGeneration
         ChainWaypoints(two.WaypointsB);
     }
 
-    private static void PlaceWaypointPair(
-        VoidPoolController one, VoidPoolController two,
-        System.Collections.Generic.List<WayPoint> listOne,
-        System.Collections.Generic.List<WayPoint> listTwo,
-        Point3D point)
+    private static void PlaceWaypointPair(List<WayPoint> listOne, List<WayPoint> listTwo, Point3D point)
     {
         var wpT = new WayPoint();
         wpT.MoveToWorld(point, Map.Trammel);
@@ -188,7 +162,7 @@ public static class VoidPoolGeneration
         listTwo.Add(wpF);
     }
 
-    private static void ChainWaypoints(System.Collections.Generic.List<WayPoint> list)
+    private static void ChainWaypoints(List<WayPoint> list)
     {
         for (var i = 0; i < list.Count - 1; i++)
         {
@@ -222,11 +196,9 @@ public static class VoidPoolGeneration
         {
             for (var y = 1995; y <= 2001; y++)
             {
-                var point = new Point3D(x, y, 5);
-
-                foreach (var item in Map.Trammel.GetItemsAt<Static>(point))
+                foreach (var item in Map.Trammel.GetItemsAt<Static>(x, y))
                 {
-                    if (item.Name == "Void Pool" && item.Z == 5)
+                    if (item is VoidPoolStatic)
                     {
                         item.Delete();
                         deleted++;
@@ -234,9 +206,9 @@ public static class VoidPoolGeneration
                     }
                 }
 
-                foreach (var item in Map.Felucca.GetItemsAt<Static>(point))
+                foreach (var item in Map.Felucca.GetItemsAt<Static>(x, y))
                 {
-                    if (item.Name == "Void Pool" && item.Z == 5)
+                    if (item is VoidPoolStatic)
                     {
                         item.Delete();
                         deleted++;

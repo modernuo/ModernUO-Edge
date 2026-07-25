@@ -5,7 +5,7 @@ using Server.Items;
 
 namespace Server.Mobiles;
 
-[SerializationGenerator(0, false)]
+[SerializationGenerator(0)]
 public abstract partial class CovetousCreature : BaseCreature
 {
     [SerializableField(0)]
